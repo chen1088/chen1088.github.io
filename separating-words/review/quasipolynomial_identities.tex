@@ -13,7 +13,7 @@
   \bookmark[level=2,dest=\@currentHref]{#1 \thetheorem. \@currentlabelname}}
 \makeatother
 \hypersetup{pdftitle={Superpolylogarithmic Lower Bound For the Separating Words Problem},
- pdfauthor={Chen Xu and Kenneth Regan},pdfsubject={December 13, 2026}}
+ pdfauthor={Chen Xu and Kenneth Regan},pdfsubject={Review version, December 16, 2026}}
 \clubpenalty=7000
 \widowpenalty=7000
 \displaywidowpenalty=3000
@@ -54,7 +54,7 @@
 \newcommand{\free}{\Psi}
 \title{Superpolylogarithmic Lower Bound\\For the Separating Words Problem}
 \author{Chen Xu and Kenneth Regan}
-\date{December 13, 2026}
+\date{December 13, 2026\\[3pt]\small Review version of December 16, 2026}
 \begin{document}
 \maketitle
 
@@ -68,14 +68,19 @@ equal-length identity for permutations on $k$ points gives one for
 arbitrary transformations with a length multiplier of
 $\exp(O((\log k)^2))$. Second, there are positive permutation
 identities of length $\exp(O((\log k)^4\log\log k))$.
-The first proof changes the alphabet until a common word induces
-permutations on its image. The second constructs one word that
-controls simple quotients with many different periods.
+The first proof follows two runs on the same input. Once the runs
+agree, they cannot separate again. The second proof constructs one
+word that controls simple quotients with many different periods.
+For each fixed $0<\alpha<1$ we also construct a balanced pair
+for which the same lower bound holds for the rank of every word
+of length at most $\alpha\log_2 n$ in every separating automaton.
 \end{abstract}
 
 \begin{center}
-\small\textbf{Lean 4 proofs}\quad
-\url{https://github.com/chen1088/separating-words-polylog-lower-bound/tree/main/lean}
+\small
+\href{https://github.com/chen1088/separating-words-polylog-lower-bound/tree/main/humanization/lean}{\textbf{Lean 4 proofs for this version}}
+\qquad
+\href{https://github.com/chen1088/separating-words-polylog-lower-bound/blob/main/humanization/HUMAN_INPUT.md}{\textbf{Human input and revision history}}
 \end{center}
 
 \section{Introduction}\label{sec:intro}
@@ -187,7 +192,7 @@ Section~\ref{sec:verification}.
 \resultmark{Theorem}
 For $k\ge2$ and $r=\lceil\log_2 k\rceil$,
 \begin{equation}\label{eq:transferbound}
-             h_S(k)\le h_T(k)\le k^{544(r+1)+2}h_S(k).
+             h_S(k)\le h_T(k)\le k^{460r+126}h_S(k).
 \end{equation}
 For all sufficiently large $k$,
 \begin{equation}\label{eq:permbound}
@@ -282,7 +287,7 @@ $\lceil\exp(k^{1/C})\rceil$ takes $\Theta(2^{b/C})$ bits.
 The state bound in \eqref{eq:headline} nevertheless grows more
 slowly than every positive power of $n$. The constants can be large
 even in the transfer step alone. The multiplier in
-\eqref{eq:transferbound} is $k^{544(\lceil\log_2 k\rceil+1)+2}$.
+\eqref{eq:transferbound} is $k^{460\lceil\log_2 k\rceil+126}$.
 
 \subsection{Earlier work and the role of positivity}
 
@@ -360,8 +365,9 @@ permutation identity and prefix $W$. To find $W$ we repeatedly change
 the alphabet, retaining three distinguished words. A stopped walk
 supplies a list of local moves. Inserting the moves at common positions
 halves a measure of the incompleteness of the strongly connected
-components. Once every component is complete, we prove bijectivity
-by comparing how many states from each of two sets reach a common target set.
+components. We apply this construction to ordered pairs. A word
+that sends all pairs into closed components gives the required
+injectivity, since a pair of equal states stays equal forever.
 
 \paragraph{Groups.}
 Factoring out $x$ leaves conjugates at prescribed times. For example,
@@ -429,7 +435,7 @@ Theorem~\ref{th:bounds} and the exact threshold in
 Lemma~\ref{lem:threshold}.\\[4pt]
 A common return word &
 Lemma~\ref{lem:contract} halves the width.
-Lemmas~\ref{lem:unchanged} and~\ref{lem:stable-word} give a stable image.\\[4pt]
+Lemmas~\ref{lem:closed-entry} and~\ref{lem:pair-return} prevent mergers on the image.\\[4pt]
 A positive permutation identity &
 Propositions~\ref{prop:control} and~\ref{prop:stages} bound the cost
 and number of comparisons.\\[4pt]
@@ -487,7 +493,7 @@ Fix $k\ge2$ and put $r=\lceil\log_2 k\rceil$.
 
 \begin{theorem}[A common return word]\label{th:regularizer}
 \resultmark{Theorem}
-There is a nonempty binary word $W$ of length at most $k^{544(r+1)}$
+There is a nonempty binary word $W$ of length at most $k^{460r+124}$
 such that $W,xW,yW$ permute $EW$ on every binary table with at most
 $k$ states.
 \end{theorem}
@@ -497,13 +503,12 @@ use a prefix to reach an image on which two blocks act as permutations.
 They first work with a powered pair in which one letter is a permutation.
 They reach minimum rank on the sink components and use a cyclic encoding
 to pass to general tables. Here we work directly with the original
-table. The saving in length comes from asking for just three returns
-to the image.
+table and its square. We ask for three returns to the image.
 
 \begin{corollary}[Transfer of permutation identities]\label{cor:transfer}
 \resultmark{Corollary}
 \[
-    h_S(k)\ \le\ h_T(k)\ \le\ k^{544(r+1)+2}\,h_S(k).
+    h_S(k)\ \le\ h_T(k)\ \le\ k^{460r+126}\,h_S(k).
 \]
 \end{corollary}
 \begin{proof}
@@ -542,10 +547,10 @@ rank is one. A word of rank one must send the empty prefix there too,
 and hence must contain $z$. A universal minimum-rank word must therefore
 contain all $2^{k-1}$ patterns and have length at least $2^{k-1}+k-2$.
 
-The corollary needs only $a=x,y$. We keep $a=\eps$ to show that the
-local images cover $EW$ exactly. We first make each strongly connected
-component of a new graph complete, then prove bijectivity by comparing
-two counts on a common kernel class.
+The corollary uses $a=x,y$. We can include $a=\eps$ at the same cost.
+To check all three returns, we will follow two states at a time. If
+we can always return from a pair to its earlier position, the pair
+cannot have merged along the way.
 
 \paragraph{Fixing the state set.}
 Work on a fixed set of size $k$. All word lists will be chosen simultaneously for
@@ -792,7 +797,7 @@ Add $\eps$ to supply loops. Write $\cA$ for this final alphabet,
 $m=|\cA|$ for its size and $R,xR,yR$ for its marked words.
 Every component is now complete, including its loops.
 
-\subsection{Testing counts in the closed components}
+\subsection{Entry into closed components}
 
 \begin{definition}[Closed components]\label{def:closed}
 \definitionmark
@@ -801,15 +806,9 @@ is \emph{closed} if $Cw\subseteq C$ for every letter $w$ of the
 current alphabet. Equivalently, no edge leaves $C$.
 \end{definition}
 
-We first send all starts into closed components, then compare the
-sizes of subsets within one component. We will repeatedly apply the
-potential argument following Lemma~\ref{lem:choose} with at most
-$k^{2k}2^k\le 2^{2k^2+k}$ requirements. When the chance of progress
-is at least $1/a$ for a positive integer $a$, the number of choices
-needed is at most
-\[
-                 (k+1)a(2k^2+k+1)\le k^6 a.
-\]
+For $k^{2k}k\le 2^{2k^2+k}$ requirements and progress probability
+at least $1/a$, the potential argument following Lemma~\ref{lem:choose}
+uses at most $(k+1)a(2k^2+k+1)\le k^6a$ choices.
 
 \begin{lemma}[Entry into closed components]\label{lem:closed-entry}
 \resultmark{Lemma}
@@ -818,275 +817,90 @@ component. It uses at most $2k^6 m^2+1$ letters of $\cA$ and has
 nonempty binary expansion.
 \end{lemma}
 \begin{proof}
-For each table and start, use as potential the number of points
-reachable from the current point, including itself. This number
-never increases along a path. When the path leaves its component,
-the point just left is no longer reachable, so the potential drops.
+Count the points reachable from the current point, including itself.
+This count never increases. It drops on leaving a component since the
+point just left is no longer reachable.
 
-From any point in a nonclosed component, one letter reaches the
-tail of an exit edge by completeness, including loops. A second
-letter leaves. Thus a uniform pair of letters drops the potential
-with probability at least $1/m^2$ unless the point is already in
-a closed component. Apply Lemma~\ref{lem:choose} to the $k^{2k}k$
-table-start pairs. After at most $k^6m^2$ pairs every start has
-entered a closed component and remains there. Append the marked
-letter $xR$ to ensure a nonempty binary expansion.
+In a nonclosed component one letter takes us to the tail of an exit
+edge by completeness, including loops. A second letter leaves. Thus
+a uniform pair lowers the count with probability at least $1/m^2$.
+Apply Lemma~\ref{lem:choose} to the $k^{2k}k$ choices of table and
+start. After at most $k^6m^2$ pairs every start is in a closed
+component. Append $xR$ to ensure a nonempty binary expansion.
 \end{proof}
 
-\begin{definition}[Test words and counts]\label{def:tests}
+\subsection{Two runs on the same input}
+
+\begin{definition}[The pair table]\label{def:pair-table}
 \definitionmark
-On tables of $k$ states, use the final alphabet obtained after
-$\lceil\log_2 k\rceil$ replacements (Definition~\ref{def:replacement})
-and adjoining $\eps$. Let $R,xR,yR$ be its marked words and take
-$B$ from Lemma~\ref{lem:closed-entry}. A \emph{test} is a word $f$
-over the final alphabet. For a subset $I$ of a closed component $C$
-(Definition~\ref{def:closed}) and $L\subseteq E$, its count is
+Given a binary table on $E$ (Definition~\ref{def:table}), split each
+state $p$ into copies $(p,q)$ indexed by $q\in E$. The \emph{pair table}
+has state set $E\times E$ and transitions
 \[
-                         N_{I,L}(f)=|\{a\in I:af\in L\}|.
+                     (p,q)a=(pa,qa)\qquad(a=x,y).
 \]
-The three marked tests are $RB,(xR)B,(yR)B$.
+Forgetting the second coordinate recovers the original run. For any
+word $v$ we have $(p,q)v=(pv,qv)$, so the diagonal is invariant.
 \end{definition}
 
-We include these three tests because they are the words we will
-eventually extend.
-
-\begin{lemma}[Comparing sizes by counts]\label{lem:count}
+\begin{lemma}[A pair in a closed component]\label{lem:pair-return}
 \resultmark{Lemma}
-There is a common family $\cF$ of at most $k^{12}$ tests, including
-the three above, such that on every table, for all $I,J\subseteq C$
-and $L\subseteq E$,
-\[
-       \left[\,N_{I,L}(f)=N_{J,L}(f)=1\quad\forall f\in\cF\,\right]
-                                  \quad\Longrightarrow\quad |I|=|J|.
-\]
+Let $\cA$ be an alphabet of binary words. Suppose $(p,q)$ lies in a
+closed component of the graph of $\cA$ on the pair table
+(Definitions~\ref{def:closed} and~\ref{def:pair-table}). If $p,q$ lie
+in the same fiber of some $v\in\cA^*$ (Definition~\ref{def:kernel}), then $p=q$.
 \end{lemma}
 \begin{proof}
-Choose $f$ as a sequence of $8mk^2$ independent uniform letters.
-On $C$ the oscillation of a
-function, its maximum minus its minimum, decreases under one averaging step by a
-factor at most $1-1/m$. This is a special case of the
-Doeblin--Dobrushin contraction estimate for oscillation
-\cite[Section~1, (2) and (4)]{GQ}. From each point some letter reaches a minimizer, so the
-new maximum drops by at least $1/m$ of the old oscillation. The minimum cannot
-decrease. Applied to the indicator of $L$, this puts all $\Pr(af\in L)$, $a\in C$,
-in an interval $[\alpha,\alpha+\delta]$ since
-$(1-1/m)^{8mk^2}\le e^{-8k^2}\le\delta=1/(8k^2)$.
-
-Suppose the probability that one of the two counts differs from one is at most
-$\delta$. For $u=|I|$ the expected count lies in both $[1-\delta,1+k\delta]$ and
-$[u\alpha,u(\alpha+\delta)]$. Thus
-\[
-                     1-u\alpha\le(k+1)\delta,\qquad u\alpha-1\le k\delta .
-\]
-The same bounds hold with $|J|$ in place of $u$. Interchanging
-$I,J$ if necessary, assume $|I|\le |J|$. Then
-\[
- |J|-|I|=|J|(1-|I|\alpha)+|I|(|J|\alpha-1)
-       \le k(2k+1)\delta<1 .
-\]
-The sizes are integers, so they agree.
-
-Whenever the sizes differ, a walk witnesses the failure of at least one count with
-probability greater than $\delta$. The tables and four subsets $C,I,J,L$ give at
-most $2^{2k^2+4k}$ requirements. Applying Lemma~\ref{lem:choose}
-and including the three specified words gives at most
-$8k^2(2k^2+4k+1)+3\le k^{12}$ tests.
+Write $z=pv=qv$. Closure keeps $(z,z)$ in the same component.
+Strong connectivity gives a word $w\in\cA^*$ taking $(z,z)$
+back to $(p,q)$. The two runs have the same state when they start
+reading $w$, so both end at $zw$.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=stealth]
+  \node (p) at (0,.54) {$p$};
+  \node (q) at (0,-.54) {$q$};
+  \node[draw,circle,inner sep=3pt] (z) at (2.55,0) {$z$};
+  \node[draw,rounded corners=2pt,inner sep=5pt] (end) at (5.85,0) {$zw=p=q$};
+  \draw[->] (p) -- node[above,midway] {$v$} (z);
+  \draw[->] (q) -- node[below,midway] {$v$} (z);
+  \draw[->] (z) -- node[above] {$w$} node[below] {return} (end);
+\end{tikzpicture}
+\end{center}
+It follows that $p=q$.
 \end{proof}
-
-\subsection{Controlling omissions on one common word}
-
-\begin{definition}[Blocks and stability]\label{def:stability}
-\definitionmark
-Let $\cF$ be the family of tests (Definition~\ref{def:tests}) from
-Lemma~\ref{lem:count}.
-For a word $Z$ over the final alphabet, put
-\[
-        S=CZ,\qquad \cG=\{fZ:f\in\cF\}
-\]
-on each closed component $C$ (Definition~\ref{def:closed}).
-Each \emph{block} $fZ$ maps $S$ into $S$ since $S\subseteq C$ and
-$Cf\subseteq C$. We call $Z$ \emph{stable} on $C$ if every block
-permutes $S$, equivalently if $SfZ=S$ for all $f\in\cF$.
-\end{definition}
-
-Starting with $Z=\eps$, we repeatedly extend $Z$ by blocks from
-its current family $\cG$.
-
-\begin{lemma}[Injectivity and omitted points]\label{lem:gain}
-\resultmark{Lemma}
-There is a common extension $Z'$ of $Z$ by at most $k^{60}$ blocks
-with the following property on each closed component. Some $I\subseteq S$
-of size at least $|CZ'|$ maps injectively under every block, and
-\[
-       \left|S\setminus\bigcap_{f\in\cF} I f Z\right|
-                        \le 2\bigl(|S|-|CZ'|\bigr).
-\]
-\end{lemma}
-\begin{proof}
-Write $Z'=ZUV$. We choose $U$ to obtain injectivity and $V$ to
-control how many points the images can miss.
-
-\emph{Choosing $U$.} For each table and initial set $S$ the size
-of the current image never increases. If some block is noninjective on the current
-image, the next uniform choice drops size with probability at least $1/|\cG|$.
-By the potential argument after Lemma~\ref{lem:choose} there is
-a common string $U$ of blocks such that on each
-input some prefix $U_j$ gives an image $I=SU_j$ on which every block is injective.
-Any further extension can only decrease the image size, so
-$|CZ'|\le |I|$.
-
-\emph{Choosing $V$.} We use the singleton-preimage argument for
-avoiding words \cite[Lemmas~7--8]{Szykula}. If only one state leads to
-an output, prepending a word that misses that state removes the output.
-We can only omit points
-missed by a member of our common list, so we keep track of exactly
-those points. Form the common set of words
-\[
-              \cH=\{U_j g:\ U_j\text{ a prefix in blocks of }U,\ g\in\cG\},
-\]
-including the choice $U_j=\eps$. Let $D$ consist of the points
-of $S$ missed by at least one $Sh$ with $h\in\cH$.
-Starting with the empty word, now
-\emph{prepend} uniform choices from $\cH$. If the current word $V$ maps $S$ onto
-$|S|-e$ points, at least $|S|-2e$ kernel classes of $V$ on $S$ are singletons.
-Indeed each larger class uses at least one of the $e$ inputs left
-after choosing one per class.
-
-If $|D|>2e$, some state in $D$ forms a singleton class. Some $h\in\cH$ misses it,
-so $ShV\subsetneq SV$. Prepending any $h$ never increases the image, since
-$Sh\subseteq S$. Until $|D|\le 2e$, the probability of a drop
-is at least $1/|\cH|$. The potential argument after
-Lemma~\ref{lem:choose} gives one $V$ with
-$|D|\le 2(|S|-|SV|)$ on every input. Here the choices are read in
-reverse order. The inequality persists as the image shrinks.
-
-Since $CZ'=SUV\subseteq SV$, we have $|D|\le2(|S|-|CZ'|)$.
-For the chosen prefix $U_j$, every point outside $D$ in $S$
-belongs to $SU_j fZ=IfZ$ for every $f\in\cF$. This proves the
-claimed bound on omissions.
-
-\emph{Number of blocks.} In both applications there are at most
-$k^{2k}2^k$ pairs of a table and a subset. Since
-$|\cG|\le|\cF|\le k^{12}$, we need at most $k^6|\cG|\le k^{18}$
-blocks for $U$. Hence $|\cH|\le(k^{18}+1)k^{12}\le k^{31}$.
-We need at most $k^6|\cH|\le k^{37}$ choices for $V$, each of
-at most $k^{18}+1$ blocks. In total we append at most
-$k^{18}+k^{37}(k^{18}+1)\le k^{60}$ blocks.
-\end{proof}
-
-\subsection{An unchanged kernel class forces a permutation}
-
-Appending a word to $Z$ can merge kernel classes on $C$ but cannot
-split them. A class that does not merge consists of the same starting
-states even if its output changes. We use this class as the common
-target $L$ in Lemma~\ref{lem:count} to compare the sets $I$ from
-successive extensions.
-
-\begin{lemma}[Stability from an unchanged kernel class]\label{lem:unchanged}
-\resultmark{Lemma}
-Extend $Z$ twice as in Lemma~\ref{lem:gain}, obtaining $Z'$ and $Z''$.
-If $4|CZ''|>3|CZ|$ on a closed component $C$, then each $fZ'$ with
-$f\in\cF$ permutes $CZ'$.
-\end{lemma}
-\begin{proof}
-Write $S=CZ$, $S'=CZ'$ and take $I,I'$ from the two applications
-of Lemma~\ref{lem:gain}. Let $D$ be the points of $S$ missed by
-some $IfZ$, and $D'$ the points of $S'$ missed by some $I'fZ'$.
-Put $s=|S|$, $s'=|S'|$ and $s''=|CZ''|$, so
-$s\ge s'\ge s''$. Write $Z'=Zw$. Of the $s'$ outputs in $Sw=CZ'$,
-at least $2s'-s$ have a singleton preimage in $S$, since each other
-output uses at least two inputs. The number in $Dw\cup D'$ is at most
-\[
-          |D|+|D'|\le 2(s-s'')<2s''-s\le 2s'-s .
-\]
-Choose $z'\notin Dw\cup D'$ with preimage $\{z\}$ under $w$ in $S$.
-Then $z\notin D$. For $a\in C$, the state $aZ$ lies in $S$, so
-$aZ'=z'$ exactly when $aZ=z$. Thus $Z$ and $Z'$ share the kernel class
-\[
-               L=\{a\in C:aZ=z\}=\{a\in C:aZ'=z'\}.
-\]
-For each $f\in\cF$, exactly one point of $I$ maps to $z$ under $fZ$,
-by the choice of $z$ and injectivity. Equivalently, $f$ sends exactly
-one point of $I$ into $L$. The same argument with
-$I',z',Z'$ gives
-\[
-                 N_{I,L}(f)=N_{I',L}(f)=1\qquad(f\in\cF).
-\]
-Lemma~\ref{lem:count} gives $|I|=|I'|$. But $|I|\ge s'$ and
-$I'\subseteq CZ'$, so $I'=CZ'$. By Lemma~\ref{lem:gain} for
-the second extension, each $fZ'$ is injective on $I'$. Its image
-lies in $CZ'$, proving stability.
-\end{proof}
-
-\begin{lemma}[Simultaneous stabilization]\label{lem:stable-word}
-\resultmark{Lemma}
-After $6(r+1)$ extensions of $\eps$ by Lemma~\ref{lem:gain},
-the resulting word $Z$ is stable on every
-closed component of every table.
-\end{lemma}
-\begin{proof}
-Stability persists. If all $fZ$ permute $CZ$, then any appended
-sequence $w$ of these blocks does too. Thus $CZw=CZ$ and each
-$fZw$ still permutes this set.
-
-Suppose a closed component is still unstable at the end. Then it
-was unstable at every intermediate step. By
-Lemma~\ref{lem:unchanged}, each successive pair of extensions
-multiplied its image size by at most $3/4$. Every six extensions
-therefore reduced the size by a factor of at least two, since
-$(3/4)^3<1/2$. The final size would be at most
-$k/2^{r+1}<1$, impossible for a nonempty component.
-\end{proof}
-
-\subsection{Returning to the original table}
-
-Take $B$ and $Z$ from Lemmas~\ref{lem:closed-entry} and~\ref{lem:stable-word}
-and put $W=RBZ$. Its binary expansion is nonempty. On each original
-table $RB$ sends every point into a closed component. Taking
-the union over these components gives
-\[
-                                  EW\subseteq\bigcup_C CZ .
-\]
-On every $CZ$ the words $W,xW,yW$ permute $CZ$ by stability and the three
-specified members of $\cF$. Thus $CZ=(CZ)W\subseteq EW$. The union is exactly
-$EW$, and all three words map it onto itself. This proves the permutation
-assertion of Theorem~\ref{th:regularizer}.
-
-\subsection{Length of the common word}
 
 \begin{proof}[Completion of the proof of Theorem~\ref{th:regularizer}]
-There are two costs. First we expand each final letter into a
-binary word. Then we count the final letters used in $RBZ$.
-
-\emph{One replacement.}
-Lemma~\ref{lem:list} gives $M=16k^2(2k^2+2k+2)\le k^{11}$.
-By \eqref{eq:replace} we have at most $3+(M+1)Mk\le k^{25}$
-letters after any replacement. The same bound holds initially.
-Thus at every walk with alphabet size $m$ the cutoff satisfies
+Use the construction through Lemma~\ref{lem:closed-entry} with
+$d=k^2$ in place of $k$. It gives one alphabet $\cA$, marked letters
+$R,xR,yR$, and an entry word $B$ for all tables on $d$ points.
+In particular these choices work for every pair table on $E\times E$
+with $|E|=k$. Put
 \[
-       N=8(4m)^3(8k^2)^3\le 2^{18}k^{81}\le k^{99}.
+                              W=RB .
 \]
-The word $F$ uses at most $MN$ old letters. Each new letter uses
-at most $1+(2k+1)MN+N\le k^{115}$ of them, counting the marked
-letter or the insertion as appropriate. After $r$ replacements
-each letter therefore has binary length at most $k^{115r}$.
+Take $p,q\in EW$ and choose $s,t\in E$ with $sW=p$ and $tW=q$.
+The pair $(p,q)=(sR,tR)B$ lies in a closed component. By
+Lemma~\ref{lem:pair-return}, every word of $\cA^*$ is injective on
+$EW$. In particular this holds for $RB,(xR)B,(yR)B$. These are
+$W,xW,yW$, and they map $EW$ into itself since they end in $W$.
+Finiteness gives the three permutations. Adding fixed points covers
+smaller tables. The word $W$ is nonempty by the choice of $B$.
 
-\emph{One extension.}
-After adding $\eps$, the final alphabet has size $m\le k^{26}$.
-Measure lengths for now in these letters. The three marked tests
-use at most $2+2k^6m^2$ letters by Lemma~\ref{lem:closed-entry}.
-The other tests use $8mk^2$ by the proof of Lemma~\ref{lem:count}.
-Both bounds are at most $k^{63}$. Thus each block $fZ$ has length
-at most $k^{63}+|Z|$. By Lemma~\ref{lem:gain},
+It remains to bound the binary length. At one replacement,
+Lemma~\ref{lem:list} gives $M=16d^2(2d^2+2d+2)\le d^{11}$.
+By \eqref{eq:replace} the alphabet has size at most
+$3+(M+1)Md\le d^{25}$, a bound that holds initially as well. Thus
+the walk cutoff and the number of old letters in a new one satisfy
 \[
-    k^{63}+|Z'|\le (1+k^{60})(k^{63}+|Z|)
-                     \le k^{61}(k^{63}+|Z|).
+      N\le 2^{18}d^{81}\le d^{99},\qquad
+      1+(2d+1)MN+N\le d^{115}.
 \]
-Starting with $Z=\eps$, we apply this estimate $6(r+1)$ times.
-Since $RB$ is itself a test, expanding $RBZ$ into binary gives
+After at most $2r$ replacements each final letter has binary length
+at most $d^{230r}$. Including the empty word gives $m\le d^{26}$.
+By Lemma~\ref{lem:closed-entry}, $RB$ uses at most
+$2+2d^6m^2\le d^{62}$ final letters. Hence
 \[
-     |W|\le k^{115r}\,k^{63}\,k^{366(r+1)}
-           \le k^{544(r+1)} .\qedhere
+            |W|\le d^{230r+62}=k^{460r+124}.\qedhere
 \]
 \end{proof}
 
@@ -1122,6 +936,41 @@ For $g=16$ and $a=12$ the respective widths are
 $176,16,1$. This example uses lists tailored to the table. Lemma~\ref{lem:list}
 supplies the common lists in the theorem.
 \end{example}
+
+\subsection{An identity on a small image}
+
+There is a second use for the substitution in Corollary~\ref{cor:transfer}.
+If we start with a transformation identity, its two blocks may act
+on a small image in any way at all.
+
+\begin{definition}[Substitution with a common word]\label{def:image-code}
+\definitionmark
+For binary words $D$ and $u=u_1\cdots u_m$, write
+\[
+             C_D(u)=Du(xD,yD)=Du_1D\cdots u_mD .
+\]
+The letters of $u$ occupy prescribed positions, so this map is
+injective. The length is $|D|+(1+|D|)m$. Words with the same letter
+counts still have the same letter counts after the substitution.
+\end{definition}
+
+\begin{lemma}[Restriction to a small image]\label{lem:small-image}
+\resultmark{Lemma}
+Let $u=v$ be an identity in $\mathcal T_k$. On any finite binary
+table on $E$ with $|ED|\le k$, the two words $C_D(u),C_D(v)$
+of Definition~\ref{def:image-code} agree from every start.
+In particular, there is a single pair of distinct words of length
+$2+3h_T(k)$ that agree on every table where at least one letter
+has rank at most $k$.
+\end{lemma}
+\begin{proof}
+After the prefix $D$ we are in $ED$. Both $xD$ and $yD$ map this
+set into itself. Extend their restrictions to $k$ points by adding
+fixed points and apply the identity. For the second assertion take
+a shortest equal-length identity and $D=xy$. Indeed, if $D=pzq$,
+then $ED\subseteq (Ez)q$, so $|ED|\le |Ez|$. Apply this first with
+$z=x$ and then with $z=y$.
+\end{proof}
 
 \section{The reduction to quotient groups}\label{sec:reduce}
 
@@ -5645,24 +5494,122 @@ satisfies $f^3=f$, so both words act as $XYXY$. On three states
 take $X=(1\,2\,3)$ and $Y=(1\,2)$. The words act as $YXY=X^{-1}$
 and $X$, respectively.
 
+\subsection{Large images of short words}
+
+The number of states gives only one measure of a separator. We can
+force a lower bound on how many states remain possible after reading
+any short word, even when we allow arbitrarily many states initially.
+
+\begin{theorem}[Ranks of all short words]\label{th:short-ranks}
+\resultmark{Theorem}
+Fix a positive integer $a$. There is a constant $c_a>0$ such that
+for every sufficiently large $n$ there is a balanced pair of distinct
+words of length $n$ with the following property. In every DFA on
+$E$ separating them, every binary word $z$ with
+\[
+            |z|\le a\left\lfloor\frac{\log_2 n}{a+2}\right\rfloor
+\]
+satisfies
+\[
+            |Ez|\ge \exp\!\left(c_a
+                  \left(\frac{\log n}{\log\log n}\right)^{1/4}\right).
+\]
+\end{theorem}
+\begin{proof}
+Put $r=\lfloor(\log_2 n)/(a+2)\rfloor$, $m=2^r$ and $d=ar$.
+Let $D$ be the concatenation in lexicographic order of all $2^d$
+words of length $d$. Each word of length at most $d$ occurs in $D$,
+since we can extend it to a word of length $d$.
+
+Take $U_m,V_m$ from Definition~\ref{def:witness}. Apply $C_D$ to
+each. The resulting words are distinct and balanced by
+Definition~\ref{def:image-code}. For large $r$ we have $d+1\le m$
+and $m\le2^d$. Their common length is therefore
+\[
+       d2^d(m+1)+m
+       \le 2^d\big((m-1)(m+1)+1\big)
+       =2^{(a+2)r}\le n .
+\]
+Append the same string of $x$'s to reach length $n$.
+
+If a separator has $|Ez|<s_m$ for any such $z$, then $|ED|\le|Ez|$.
+By the definition of $s_m$, the two words $U_m,V_m$ agree on
+every table of size $|ED|$ from every start. Otherwise one could
+choose a singleton accepting set to separate them.
+Lemma~\ref{lem:small-image} gives equality for the encoded words
+on $E$, and appending the same suffix preserves equality.
+This contradicts separation. Thus $|Ez|\ge s_m$ simultaneously
+for all these $z$. Apply Theorem~\ref{th:sequence}, using
+$\log m\sim(\log n)/(a+2)$ and $\log\log m\sim\log\log n$.
+\end{proof}
+
+For any fixed $0<\alpha<1$, choose $a$ with $a/(a+2)>\alpha$.
+The theorem then covers every word of length at most $\alpha\log_2 n$
+for all sufficiently large $n$. In particular it covers both letters.
+Suppose that every $1$-transition ends in a distinguished set of
+states, the tips, as in a $0$-pan automaton. With $x=0$ and $y=1$,
+this set contains $Ey$. The number of tips alone therefore meets
+the lower bound, regardless of the lengths of the handles and rings.
+The same conclusion holds with the letters interchanged.
+
+\subsection{How long can the test words be?}
+
+\begin{proposition}[The logarithmic endpoint]\label{prop:rank-limit}
+\resultmark{Proposition}
+For any two distinct words of length $n$ and any $1\le d\le n$
+there is a separating DFA on a state set $E$ and a word $z$ of
+length $d$ such that
+\[
+                  |Ez|\le 1+\left\lfloor\frac{n-d+1}{2^d}\right\rfloor .
+\]
+In particular, for $n\ge2$ and $d=\lfloor\log_2 n\rfloor$, one
+can achieve $|Ez|\le2$.
+\end{proposition}
+\begin{proof}
+Let $u$ be the first word. Take its prefixes as states, starting
+at the empty prefix and accepting only $u$. A transition appends
+the next letter if the result is a prefix of $u$, and otherwise
+goes to a sink. The sink loops on both letters. This DFA accepts
+only $u$.
+
+After reading $z$ from any state, every possible endpoint other
+than the sink is a prefix of $u$ ending in $z$. There are $n-d+1$
+prefixes of length at least $d$, and each has just one suffix of
+length $d$. Some $z$ therefore accounts for at most
+$\lfloor(n-d+1)/2^d\rfloor$ endpoints besides the sink.
+For the last assertion use $n-d+1\le n<2^{d+1}$.
+\end{proof}
+
+Thus the coefficient of $\log_2 n$ in Theorem~\ref{th:short-ranks}
+can approach one but cannot equal one. This restriction concerns
+the ranks of all short words in a separator. The prefix automaton
+itself has $n+2$ states.
+
 \subsection{Formal statements}
 
 The formalization uses Lean~4 \cite{Lean} and Mathlib \cite{Mathlib}.
-The \href{https://github.com/chen1088/separating-words-polylog-lower-bound/blob/47e54c2b166b0f979698196e19a8ae5d9a42af21/lean/README.md#guide-to-the-proof}{proof guide at revision \texttt{47e54c2b}}
+The \href{https://github.com/chen1088/separating-words-polylog-lower-bound/blob/main/humanization/lean/README.md#guide-to-the-proof}{proof guide for this review version}
 links each numbered result to its Lean declarations.
-The file \href{https://github.com/chen1088/separating-words-polylog-lower-bound/blob/47e54c2b166b0f979698196e19a8ae5d9a42af21/lean/DFA/Paper.lean}{\texttt{lean/DFA/Paper.lean}}
+The file \href{https://github.com/chen1088/separating-words-polylog-lower-bound/blob/main/humanization/lean/DFA/Paper.lean}{\texttt{lean/DFA/Paper.lean}}
 states both main theorems without group-theoretic hypotheses.
 Theorem~\ref{th:separation} appears as \texttt{DFA.separation\_bound}, with
 Mathlib's \texttt{DFA.accepts} for arbitrary finite state types,
 starts and accepting sets. For Theorem~\ref{th:bounds},
-\href{https://github.com/chen1088/separating-words-polylog-lower-bound/blob/47e54c2b166b0f979698196e19a8ae5d9a42af21/lean/DFA/Transfer.lean#L318}{\texttt{DFA.shortest\_transfer}} proves \eqref{eq:transferbound}
+\href{https://github.com/chen1088/separating-words-polylog-lower-bound/blob/main/humanization/lean/DFA/Transfer.lean#L314}{\texttt{DFA.pair\_shortest\_transfer}} proves \eqref{eq:transferbound}
 for every $k\ge2$, and \texttt{DFA.identity\_lengths} bounds
 both $h_S(k)$ and $h_T(k)$ for all sufficiently large $k$.
 The theorem \texttt{DFA.balanced\_identities} gives balanced
 witnesses acting identically from every start.
+Lemma~\ref{lem:pair-return} is \texttt{DFA.pair\_never\_merges}.
+The file \texttt{SmallImage.lean} gives the finite argument of
+Lemma~\ref{lem:small-image}. Theorem~\ref{th:short-ranks} appears
+as \texttt{DFA.short\_word\_ranks}. The two assertions of
+Proposition~\ref{prop:rank-limit} appear as
+\texttt{DFA.prefix\_rank\_bound} and \texttt{DFA.prefix\_rank\_log}.
 
-These proofs use one external mathematical axiom,
-\texttt{DFA.Cited.finiteSimpleGroups}. It collects several results
+The transfer, the small-image lemma and the prefix argument use only
+the Lean foundations. The asymptotic lower bounds use one external
+mathematical axiom, \texttt{DFA.Cited.finiteSimpleGroups}. It collects several results
 from the literature. The statement in \texttt{Families.lean} gives
 the classification of nonabelian finite simple groups in the form
 needed here. It specifies standard realizations of the groups of Lie
@@ -5678,7 +5625,8 @@ For automorphisms of groups of Lie type see
 \cite[Sections~3.2--3.6]{Steinberg} and
 \cite[Definition~3.3 and Theorem~3.4]{BMO}. The file
 \texttt{Cited.lean} and Section~6 of the verification note in
-\texttt{verification/} match the individual clauses to their sources.
+the repository's \texttt{verification/} directory match the
+individual clauses to their sources.
 
 For the classical and Suzuki families Lean derives the required
 upper and lower bounds on group orders from the matrix models.
@@ -5728,6 +5676,13 @@ The argument was developed with OpenAI's ChatGPT (Astra 6.3 Persistent) and Code
 December 12--13, 2026. AI assistance included mathematical exploration,
 the proofs, the Lean formalization, the review of the group-theoretic
 inputs, and this manuscript.
+
+For this review version Chen Xu suggested revisiting state splitting
+from his work on pan automata. Codex developed
+the pair-table proof and the rank bounds, revised the exposition
+and formalized the changes. The
+\href{https://github.com/chen1088/separating-words-polylog-lower-bound/blob/main/humanization/HUMAN_INPUT.md}{revision record}
+distinguishes the human suggestions from the resulting work.
 \clearpage
 \begingroup
 \phantomsection

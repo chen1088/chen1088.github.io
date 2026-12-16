@@ -50,6 +50,7 @@
     let drag;
     let suppressClick = false;
     let camera = { x: 0, y: 0, scale: 1 };
+    let fullCamera;
     let frameWidth = 0;
     let frameHeight = 0;
 
@@ -247,14 +248,21 @@
       if (!byId.has(id) || id === selected) return;
       selected = id;
       paint();
-      if (reveal) keepInView(id);
+      if (mode === "focus") fit();
+      else if (reveal) keepInView(id);
     }
 
     function setMode(next) {
       if ((next !== "full" && next !== "focus") || next === mode) return;
+      if (mode === "full") fullCamera = { ...camera };
       mode = next;
       paint();
-      viewChanged();
+      if (mode === "focus") fit();
+      else {
+        camera = fullCamera;
+        viewChanged();
+        keepInView(selected);
+      }
     }
 
     function choose(id, focus) {
@@ -424,7 +432,8 @@
       const initial = frameWidth === 0;
       frameWidth = width;
       frameHeight = height;
-      if (initial) fit(true);
+      if (mode === "focus") fit();
+      else if (initial) fit(true);
     }
     paint();
     updateFrame();

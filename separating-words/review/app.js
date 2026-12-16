@@ -9,6 +9,15 @@ function mountReader(paper) {
   const paperPrefix = paper.prefix;
   const marks = { verified: new Set(), important: new Set(), revisit: new Set() };
   const markTypes = Object.keys(marks);
+  // Keep older checks in storage, but do not show them on rewritten arguments.
+  // Flags, stars, comments and checks on unchanged entries still follow the label.
+  const revised = new Set(["text:abstract", "th:bounds", "text:outline-of-the-proof",
+    "text:how-the-results-fit-together", "lem:closed-entry", "text:length-scales",
+    "th:regularizer", "cor:transfer", "text:formal-statements"]);
+  function markKey(type, id) {
+    const version = type === "verified" && revised.has(id) ? "pair-20261216:" : "";
+    return paperPrefix + type + ":" + version + id;
+  }
   const readerCheckbox = byId("entry-verified");
   const importantButton = byId("entry-important");
   const revisitButton = byId("entry-revisit");
@@ -78,8 +87,7 @@ function mountReader(paper) {
     try {
       const storage = window.localStorage;
       for (const type of markTypes) {
-        const prefix = paperPrefix + type + ":";
-        marks[type] = new Set(orderedIds.filter(id => storage.getItem(prefix + id) === "1"));
+        marks[type] = new Set(orderedIds.filter(id => storage.getItem(markKey(type, id)) === "1"));
       }
     } catch {
       showStorageWarning();
@@ -92,7 +100,7 @@ function mountReader(paper) {
     else marks[type].delete(id);
     if (!sessionOnly) {
       try {
-        const key = paperPrefix + type + ":" + id;
+        const key = markKey(type, id);
         if (enabled) window.localStorage.setItem(key, "1");
         else window.localStorage.removeItem(key);
       } catch {
@@ -194,6 +202,28 @@ function mountReader(paper) {
     byId("mobile-reader").setAttribute("aria-pressed", String(!showMap));
   }
 
+  function leanLinks(item) {
+    const panel = byId("lean-declarations");
+    panel.hidden = !item.lean?.length;
+    panel.open = false;
+    const list = panel.querySelector("ul");
+    list.replaceChildren();
+    if (panel.hidden) return;
+    const root = paper.repository + "/blob/main/humanization/lean/";
+    for (const { name, source, line } of item.lean) {
+      const row = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = root + source + "#L" + line;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = name;
+      const location = document.createElement("span");
+      location.textContent = source.slice(4) + " · " + line;
+      row.append(link, location);
+      list.append(row);
+    }
+  }
+
   function jumpToEquation(label) {
     if (!label) return;
     const target = Array.from(byId("entry").querySelectorAll("[data-equation-target]"))
@@ -223,6 +253,7 @@ function mountReader(paper) {
     sourceLine("proof-line", item.proofLine);
     sourceLine("second-proof-line", item.proofLines?.[1]);
     connections(id);
+    leanLinks(item);
     byId("entry-number").textContent = entryLabel(item);
     byId("entry-number").dataset.kind = item.kind;
     byId("entry-title").textContent = titleOf(item);
@@ -513,7 +544,7 @@ function mountReader(paper) {
   }
   mountReader({
     title: document.getElementById("paper-title").textContent,
-    source: "humanization/" + document.querySelector(".source-link").getAttribute("href"),
+    source: "humanization/" + document.getElementById("tex-link").getAttribute("href"),
     repository: "https://github.com/chen1088/separating-words-polylog-lower-bound",
     prefix: "swp-polylog:humanization:"
   });

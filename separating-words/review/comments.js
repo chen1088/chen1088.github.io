@@ -34,7 +34,8 @@ function mountComments(paper, items, { onComments = () => {} } = {}) {
       const item = items[order.get(target.entryId)];
       return item ? targetFor(item) : target;
     });
-    return { text: record.text, date: record.date, targets: current };
+    const sourceHash = /^[a-f0-9]{64}$/.test(record.sourceHash || "") ? record.sourceHash : null;
+    return { text: record.text, date: record.date, targets: current, sourceHash };
   }
 
   function readComments() {
@@ -221,7 +222,7 @@ function mountComments(paper, items, { onComments = () => {} } = {}) {
 
   function save(targetItems, text) {
     const targets = targetItems.map(targetFor);
-    const note = { targets, text, date: new Date().toISOString() };
+    const note = { targets, text, date: new Date().toISOString(), sourceHash: window.PROOF_DATA.sha256 };
     // Each submission gets its own key, including simultaneous comments from different tabs.
     const key = prefix + Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
     try {
@@ -272,13 +273,17 @@ function mountComments(paper, items, { onComments = () => {} } = {}) {
       }
     }
     const sections = ["# Proof review comments", paper.title, "Review copy `" + paper.source + "`"];
+    sections.push("Current TeX SHA-256 `" + window.PROOF_DATA.sha256 + "`");
+    const version = note => note.sourceHash
+      ? "TeX SHA-256 when saved `" + note.sourceHash + "`"
+      : "No source hash was recorded when this comment was saved.";
     const ids = Array.from(byEntry.keys()).sort((a, b) => (order.get(a) ?? Infinity) - (order.get(b) ?? Infinity));
     for (const id of ids) {
       const group = byEntry.get(id);
       const first = group[0].targets[0];
       sections.push("## " + [first.label, first.title].filter(Boolean).join(" · "), sourceRef(first));
       for (const note of group) {
-        sections.push("### " + note.date);
+        sections.push("### " + note.date, version(note));
         sections.push(note.text);
       }
     }
@@ -286,7 +291,7 @@ function mountComments(paper, items, { onComments = () => {} } = {}) {
     for (const note of groupNotes) {
       const references = note.targets.map(target => "- " + [target.label, target.title].filter(Boolean).join(" · ")
         + " · " + sourceRef(target));
-      sections.push("### " + note.date, references.join("\n"));
+      sections.push("### " + note.date, version(note), references.join("\n"));
       sections.push(note.text);
     }
     const url = URL.createObjectURL(new Blob([sections.join("\n\n") + "\n"], { type: "text/markdown;charset=utf-8" }));

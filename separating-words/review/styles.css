@@ -145,6 +145,7 @@ button svg, .source-link svg, .search-wrap > svg, .brand-mark svg {
 #entry-title:focus:not(:focus-visible) { outline: none; }
 .prose { font: 1.08rem/1.63 var(--serif); overflow-wrap: break-word; }
 .prose table, .prose pre { display: block; overflow-x: auto; max-width: 100%; }
+.prose img[src="pair-return.svg"] { display: block; width: min(100%, 390px); margin: 1em auto; }
 .prose img[src="merge.svg"] { display: block; width: min(100%, 640px); margin: 1.2em auto; }
 .prose table { border-collapse: collapse; font-size: .95em; }
 .prose th, .prose td { border-bottom: 1px solid var(--line); padding: .25em .55em; }
@@ -169,6 +170,11 @@ button svg, .source-link svg, .search-wrap > svg, .brand-mark svg {
 #definition-links .prose { display: grid; justify-items: start; gap: 7px; font: .94rem/1.4 var(--sans); }
 #definition-links .prose button { text-align: left; }
 #definition-links:not([hidden]) + #context { margin-top: -22px; border-top: none; }
+#lean-declarations ul { list-style: none; padding: 0; margin: 12px 0; }
+#lean-declarations li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding: 4px 0; }
+#lean-declarations li a { font: .86rem/1.45 monospace; color: var(--green); overflow-wrap: anywhere; text-underline-offset: .2em; }
+#lean-declarations li span { color: var(--muted); font-size: .83rem; }
+#lean-declarations:not([hidden]) + #connections { margin-top: -22px; border-top: none; }
 .proof-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 21px; }
 .proof-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 13px; margin-bottom: 14px; }
 .proof-section h3 { font: 500 1.65rem/1.2 var(--serif); margin: 0; }
@@ -242,6 +248,12 @@ button svg, .source-link svg, .search-wrap > svg, .brand-mark svg {
   .reader-inner { padding: 15px 19px 55px; }
   .reader-tools { margin-bottom: 22px; padding-bottom: 12px; }
   .definition-dialog { width: min(570px, calc(100vw - 32px)); }
+}
+@media (max-width: 550px) {
+  .masthead { display: flex; flex-direction: column; gap: 9px; align-items: flex-start; padding: 12px 16px; }
+  #paper-title { font-size: .91rem; }
+  .review-files { margin-left: 0; width: 100%; justify-content: space-between; gap: 8px; }
+  .review-files a { font-size: .84rem; }
 }
 @media (max-width: 380px) {
   .source-link svg { display: none; }
