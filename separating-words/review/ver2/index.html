@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Version 2 · A stronger superpolylogarithmic lower bound for the separating words problem</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="graph.css">
+  <script defer src="splitter.js"></script>
+  <script defer src="graph.js"></script>
+  <script defer src="comments.js"></script>
+  <script defer src="group-comments.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-mark" viewBox="0 0 32 32"><path d="M8 23 16 8l8 15M8 23h16"/><circle cx="16" cy="8" r="2.9"/><circle cx="8" cy="23" r="2.9"/><circle cx="24" cy="23" r="2.9"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.3 4.3"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.5 2.9 6.1 6.7 1-4.8 4.7 1.1 6.7-5.9-3.2-5.9 3.2 1.1-6.7-4.8-4.7 6.7-1z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V3m0 1c5-3 8 3 14 0v10c-6 3-9-3-14 0z"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3.7-15-2.6 18"/></symbol>
+  </svg>
+  <header class="masthead">
+    <a class="brand" id="version-switch" href="../ver1/index.html" title="Open version 1, the fourth-root bound" aria-label="Version 2. Switch to version 1"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-mark"/></svg></span><span>Version 2 <span aria-hidden="true">⇄</span></span></a>
+    <span id="paper-title">A stronger superpolylogarithmic lower bound for the separating words problem</span>
+    <nav class="review-files" aria-label="Review files">
+      <a class="source-link" id="tex-link" href="superpolylogarithmic_lower_bound.tex" title="Open the local review copy" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-code"/></svg><span>Review TeX</span></a>
+      <a class="source-link" href="superpolylogarithmic_lower_bound.pdf" title="Open the review PDF with numbered definitions" target="_blank" rel="noopener">PDF</a>
+      <a class="source-link" id="lean-link" href="https://github.com/chen1088/separating-words-polylog-lower-bound/tree/main/revision/lean" title="Open the Lean 4 project for the revision" target="_blank" rel="noopener">Lean 4</a>
+      <a class="source-link" id="input-link" href="https://github.com/chen1088/separating-words-polylog-lower-bound/blob/main/humanization/ver2/HUMAN_INPUT.md" title="Read the record of human suggestions and resulting revisions" target="_blank" rel="noopener">Human input</a>
+    </nav>
+  </header>
+  <nav class="mobile-views" aria-label="Panel"><button id="mobile-graph" type="button" aria-pressed="false">Dependency graph</button><button id="mobile-reader" type="button" aria-pressed="true">Proof reader</button></nav>
+  <main class="workspace">
+    <aside class="map-panel" id="map-panel" aria-labelledby="map-title">
+      <div class="map-heading">
+        <div class="map-title-row">
+          <h1 id="map-title">Dependency graph</h1>
+          <span id="verification-count" role="status"></span>
+        </div>
+        <p class="verification-warning" hidden>Browser storage is unavailable. Checks, stars, and flags last until you close or reload this page.</p>
+        <div class="search-wrap">
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="entry-search" role="combobox" type="search" placeholder="Find an entry…" aria-label="Find entries by number, title, TeX label, or mark" title="Search by number, title or TeX label. Type starred or flagged to find marked entries." aria-controls="search-results" aria-autocomplete="list" aria-expanded="false" autocomplete="off" spellcheck="false">
+          <button id="definitions-toggle" type="button" aria-expanded="false" aria-controls="search-results" title="Browse the blue definition cards in manuscript order" hidden>Definitions</button>
+          <div id="search-results" role="listbox" aria-label="Matching entries" hidden></div>
+        </div>
+      </div>
+      <div class="map-area">
+        <div class="graph-toolbar">
+          <div class="view-switch" aria-label="Graph scope" role="group">
+            <button id="mode-full" type="button" aria-pressed="true">Full DAG</button>
+            <button id="mode-focus" type="button" aria-pressed="false">Neighborhood</button>
+          </div>
+          <div class="zoom-tools" aria-label="Graph zoom" role="group">
+            <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+            <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+            <button type="button" id="zoom-fit" aria-label="Fit graph to panel" title="Fit graph to panel"><svg aria-hidden="true"><use href="#i-fit"/></svg></button>
+          </div>
+        </div>
+        <div id="graph-view" aria-label="Interactive proof dependency graph"></div>
+      </div>
+      <div class="graph-legend"><span><i class="legend-edge"></i>Proof dependency</span><span><i class="legend-edge dotted"></i>Context</span><span id="node-count" role="status"></span></div>
+      <section class="group-comments" aria-label="Manuscript review">
+        <div class="group-tools">
+          <button type="button" id="group-compose-toggle" aria-expanded="false" aria-controls="group-form">Comment on nodes</button>
+          <button type="button" id="group-notes-toggle" aria-expanded="false" aria-controls="group-saved">All comments (0)</button>
+          <button type="button" id="important-list-toggle" aria-expanded="false" aria-controls="important-list-panel">Starred nodes (0)</button>
+          <button type="button" id="revisit-list-toggle" aria-expanded="false" aria-controls="revisit-list-panel">Flagged nodes (0)</button>
+        </div>
+        <form id="group-form" class="group-content" hidden>
+          <p class="group-hint">Select at least two nodes in the DAG or search for them above. Select a node again to remove it.</p>
+          <p id="group-count" role="status">0 nodes selected</p>
+          <ul id="group-targets" class="group-targets" aria-label="Selected nodes"></ul>
+          <label for="group-text">Comment on selected nodes</label>
+          <textarea id="group-text" rows="2" required></textarea>
+          <button type="submit" id="group-submit" disabled>Save group comment</button>
+        </form>
+        <div id="group-saved" class="group-content" hidden>
+          <div class="all-comments-actions">
+            <button type="button" class="comment-link" id="group-export" disabled>Export manuscript comments</button>
+            <button type="button" class="comment-link" id="clear-comments" disabled>Clear all comments</button>
+          </div>
+          <p id="all-comments-empty">No saved comments for this manuscript.</p>
+          <ol id="group-notes" aria-label="All comments on this manuscript"></ol>
+        </div>
+        <section id="important-list-panel" class="group-content marked-node-panel" aria-labelledby="important-list-heading" hidden>
+          <h2 id="important-list-heading">Starred nodes</h2>
+          <p id="important-list-empty">No starred nodes in this manuscript.</p>
+          <ul id="important-list" aria-labelledby="important-list-heading"></ul>
+        </section>
+        <section id="revisit-list-panel" class="group-content marked-node-panel" aria-labelledby="revisit-list-heading" hidden>
+          <h2 id="revisit-list-heading">Flagged nodes</h2>
+          <p id="revisit-list-empty">No flagged nodes in this manuscript.</p>
+          <ul id="revisit-list" aria-labelledby="revisit-list-heading"></ul>
+        </section>
+        <p id="group-status" role="status"></p>
+        <p id="group-comment-warning" hidden>Browser storage is unavailable. Export your comments before leaving this manuscript.</p>
+      </section>
+    </aside>
+    <div id="column-divider" class="column-divider" role="separator" tabindex="0"
+         aria-label="Dependency graph width" aria-orientation="vertical" aria-controls="map-panel"
+         aria-valuenow="50" title="Drag or use the left and right arrow keys to resize. Double-click to reset."></div>
+    <section class="reader-panel" id="reader-panel" aria-label="Proof reader">
+      <div class="reader-inner">
+        <p id="load-error" role="alert" hidden></p>
+        <div class="reader-tools">
+          <span id="section-label"></span>
+          <div class="page-stepper" aria-label="Manuscript navigation" role="group">
+            <button id="previous" type="button" aria-label="Previous entry"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+            <button id="next" type="button" aria-label="Next entry"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+          </div>
+        </div>
+        <article id="entry" aria-labelledby="entry-title">
+          <div class="entry-meta"><span id="entry-number" class="entry-number"></span><a id="entry-line" class="line-link" target="_blank" rel="noopener noreferrer" hidden></a><span class="notation-hint">Select a green symbol for its definition.</span><button id="comments-jump" class="comment-link" type="button" aria-controls="entry-comments">Comments</button></div>
+          <h2 id="entry-title" tabindex="-1"></h2>
+          <div id="statement" class="prose statement"></div>
+          <details id="definition-links" class="surrounding" hidden>
+            <summary></summary>
+            <div class="prose"></div>
+          </details>
+          <details id="context" class="surrounding" hidden><summary>Surrounding text</summary><div class="prose"></div></details>
+          <section id="proof-section" class="proof-section" aria-labelledby="proof-heading" hidden>
+            <div class="proof-heading"><h3 id="proof-heading">Proof</h3><a id="proof-line" class="line-link" target="_blank" rel="noopener noreferrer" hidden></a><a id="second-proof-line" class="line-link" target="_blank" rel="noopener noreferrer" hidden></a></div>
+            <div id="proof" class="prose"></div>
+          </section>
+          <details id="lean-declarations" class="surrounding" hidden>
+            <summary>Lean declarations</summary>
+            <ul></ul>
+            <a class="line-link" href="https://github.com/chen1088/separating-words-polylog-lower-bound/blob/main/revision/lean/README.md#guide-to-the-proof" target="_blank" rel="noopener">Proof guide and scope</a>
+          </details>
+          <details id="connections" class="surrounding" hidden>
+            <summary></summary>
+            <div class="prose"></div>
+          </details>
+          <div class="verification-footer">
+            <div class="review-marks" role="group" aria-label="Review marks">
+              <label class="verification-label" for="entry-verified">
+                <input id="entry-verified" type="checkbox"> I have verified this entry
+              </label>
+              <button id="entry-important" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-star"/></svg> Important</button>
+              <button id="entry-revisit" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-flag"/></svg> Revisit</button>
+            </div>
+            <p class="verification-warning" role="status" hidden>Browser storage is unavailable. Checks, stars, and flags last until you close or reload this page.</p>
+          </div>
+          <section id="entry-comments" aria-labelledby="comment-heading">
+            <div class="comment-heading-row">
+              <h3 id="comment-heading">Comments</h3>
+              <button id="comment-export" class="comment-link" type="button" disabled>Export manuscript comments</button>
+            </div>
+            <ol id="comment-list" class="entry-comment-list" aria-label="Saved comments"></ol>
+            <form id="comment-form">
+              <label for="comment-text" id="comment-label">Add a comment</label>
+              <textarea id="comment-text" rows="3" required></textarea>
+              <button id="comment-submit" type="submit" disabled>Save comment</button>
+            </form>
+            <p id="comment-status" role="status"></p>
+            <p id="comment-warning" hidden role="alert">Browser storage is unavailable. Export your comments before leaving this page.</p>
+            <details id="removed-comments" hidden>
+              <summary>Comments on removed entries</summary>
+              <ol id="removed-comment-list" class="entry-comment-list" aria-label="Comments on removed entries"></ol>
+            </details>
+          </section>
+        </article>
+        <noscript>Enable JavaScript to navigate the proof and open definitions.</noscript>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

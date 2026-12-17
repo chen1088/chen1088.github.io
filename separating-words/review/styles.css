@@ -261,3 +261,7 @@ button svg, .source-link svg, .search-wrap > svg, .brand-mark svg {
   .brand { font-size: 19px; gap: 7px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+#version-switch { color: inherit; text-decoration: none; }
+#version-switch:hover { color: var(--green); text-decoration: underline; text-underline-offset: .2em; }
+#version-switch span[aria-hidden] { color: var(--green); font: 500 .8em/1 system-ui, sans-serif; }

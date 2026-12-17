@@ -209,7 +209,7 @@ function mountReader(paper) {
     const list = panel.querySelector("ul");
     list.replaceChildren();
     if (panel.hidden) return;
-    const root = paper.repository + "/blob/main/humanization/lean/";
+    const root = paper.repository + "/blob/main/humanization/ver1/lean/";
     for (const { name, source, line } of item.lean) {
       const row = document.createElement("li");
       const link = document.createElement("a");
@@ -542,9 +542,15 @@ function mountReader(paper) {
     error.hidden = false;
     return;
   }
+  function versionSwitch() {
+    const link = document.getElementById("version-switch");
+    if (location.pathname.includes("/separating-words/review/")) link.href = "ver2/index.html";
+  }
+  versionSwitch();
   mountReader({
     title: document.getElementById("paper-title").textContent,
-    source: "humanization/" + document.getElementById("tex-link").getAttribute("href"),
+    version: "ver1",
+    source: "humanization/ver1/" + document.getElementById("tex-link").getAttribute("href"),
     repository: "https://github.com/chen1088/separating-words-polylog-lower-bound",
     prefix: "swp-polylog:humanization:"
   });
